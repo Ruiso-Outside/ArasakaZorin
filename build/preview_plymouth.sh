@@ -9,6 +9,7 @@ set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 OUT="$(realpath -m "${1:?pasta de saída}")"; MODE="${2:-boot}"; SECS="${3:-6}"; STEP="${4:-0.25}"
 WORK="$OUT/.work"; rm -rf -- "$OUT"; mkdir -p "$WORK/rend" "$OUT"
+mkdir -p "$WORK/etc"; printf '[Daemon]\nTheme=arasaka\nShowDelay=0\n' > "$WORK/etc/plymouthd.conf"
 cp /usr/lib/x86_64-linux-gnu/plymouth/renderers/*.so "$WORK/rend/" 2>/dev/null
 if [ ! -f "$WORK/../x11.so" ]; then
   (cd "$WORK" && apt download plymouth-x11 >/dev/null 2>&1 && dpkg -x plymouth-x11_*.deb x11pkg) || { echo "não consegui baixar o plymouth-x11"; exit 1; }
@@ -19,10 +20,11 @@ export OUT MODE SECS STEP WORK
 bwrap --dev-bind / / --unshare-user --uid 0 --gid 0 --unshare-net --unshare-ipc \
   --bind "$ROOT/theme/plymouth/arasaka" /usr/share/plymouth/themes/arasaka \
   --bind "$WORK/rend" /usr/lib/x86_64-linux-gnu/plymouth/renderers \
+  --dir /etc/plymouth --bind "$WORK/etc" /etc/plymouth \
   --tmpfs /run/plymouth --tmpfs /var/lib/plymouth \
   bash -c '
     plymouthd --no-daemon --debug --debug-file="$OUT/plymouthd.log" --mode="$MODE" --pid-file=/run/plymouth/pid \
-      --kernel-command-line="splash quiet plymouth.theme=arasaka" --no-boot-log &
+      --kernel-command-line="splash quiet plymouth.ignore-serial-consoles" --no-boot-log &
     PD=$!
     for i in $(seq 1 40); do plymouth --ping 2>/dev/null && break; sleep 0.1; done
     plymouth show-splash

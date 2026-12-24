@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # ============================================================
-#   ARASAKA // Tema completo para Zorin OS (17 / 18) e Ubuntu 24.04 (GNOME)
-#   Boot (GRUB + Plymouth) -> Login (GDM) -> Desktop (GTK,
-#   Shell, icones, cursores, sons, wallpapers) -> Terminal.
+#   LAGO // Tema completo para Zorin OS (17 / 18) e Ubuntu 24.04 (GNOME)
+#   Um lago de lanternas, da inicializacao ao terminal: GRUB, tela de carregamento,
+#   login, janelas, painel, icones, cursores, sons e fundos.
 #
 #   Uso:  ./install.sh [opcoes]      (NAO rode com sudo)
 #     --sem-grub        nao mexe no GRUB
@@ -10,12 +10,14 @@
 #     --sem-login       nao mexe na tela de login (GDM)
 #     --sem-terminal    nao mexe no bash / perfil do terminal
 #     --sem-sons        nao troca o tema de sons
-#     --sem-download    nao baixa as fontes Rajdhani / Share Tech Mono
-#     --sem-efeitos     nao instala a extensao Arasaka FX (glitch nas janelas, feixe no fundo, CRT)
+#     --sem-efeitos     nao instala os Efeitos do Lago (janelas que ondulam, vagalumes no fundo)
 #     --manter-nome     mantem o nome "Zorin OS" no GRUB e em Configuracoes > Sobre
-#     --sem-grub-log    sem o painel de validacao na caixa do GRUB ao carregar o sistema
+#     --sem-grub-log    sem a lanterna na caixa do GRUB enquanto o sistema carrega
 #     --grub-oculto     mantem o menu do GRUB escondido
 #     -y                nao pede confirmacao
+#
+#   As pastas e nomes internos continuam "arasaka": e por eles que a Central e o
+#   desinstalador encontram o tema, e assim a atualizacao cai por cima da versao antiga.
 # ============================================================
 
 set -uo pipefail
@@ -23,7 +25,7 @@ set -uo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 T="$DIR/theme"
 
-DO_GRUB=1 DO_PLY=1 DO_GDM=1 DO_TERM=1 DO_SND=1 DO_DL=1 DO_FX=1 DO_NAME=1 DO_GLOG=1 GRUB_SHOW=1 ASSUME_YES=0
+DO_GRUB=1 DO_PLY=1 DO_GDM=1 DO_TERM=1 DO_SND=1 DO_FX=1 DO_NAME=1 DO_GLOG=1 GRUB_SHOW=1 ASSUME_YES=0
 for a in "$@"; do
   case "$a" in
     --sem-grub) DO_GRUB=0 ;;
@@ -31,24 +33,24 @@ for a in "$@"; do
     --sem-login) DO_GDM=0 ;;
     --sem-terminal) DO_TERM=0 ;;
     --sem-sons) DO_SND=0 ;;
-    --sem-download) DO_DL=0 ;;
+    --sem-download) ;;  # opcao antiga: hoje as fontes ja vem no tema, nada e baixado
     --sem-efeitos) DO_FX=0 ;;
     --manter-nome) DO_NAME=0 ;;
     --sem-grub-log) DO_GLOG=0 ;;
     --grub-oculto) GRUB_SHOW=0 ;;
     -y|--yes) ASSUME_YES=1 ;;
-    -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
+    -h|--help) sed -n '2,22p' "$0"; exit 0 ;;
     *) echo "Opcao desconhecida: $a"; exit 1 ;;
   esac
 done
 
-R=$'\e[38;2;227;18;31m'; RH=$'\e[38;2;255;59;71m'; W=$'\e[38;2;236;236;240m'
-G=$'\e[38;2;120;120;130m'; B=$'\e[1m'; N=$'\e[0m'
+R=$'\e[38;2;255;180;84m'; RH=$'\e[38;2;255;143;122m'; W=$'\e[38;2;251;241;223m'
+G=$'\e[38;2;150;177;177m'; B=$'\e[1m'; N=$'\e[0m'
 
 STEP=0
-step()  { STEP=$((STEP + 1)); printf '\n%s%s[%02d]%s %s%s%s\n' "$R" "$B" "$STEP" "$N" "$W$B" "$*" "$N"; }
-info()  { printf '     %s›%s %s\n' "$R" "$N" "$*"; }
-ok()    { printf '     %s■%s %s\n' "$R" "$N" "$*"; }
+step()  { STEP=$((STEP + 1)); printf '\n%s%s%2d.%s %s%s%s\n' "$R" "$B" "$STEP" "$N" "$W$B" "$*" "$N"; }
+info()  { printf '     %s·%s %s\n' "$R" "$N" "$*"; }
+ok()    { printf '     %s●%s %s\n' "$R" "$N" "$*"; }
 warn()  { printf '     %s!! %s%s\n' "$RH" "$*" "$N"; }
 die()   { printf '\n%s!! %s%s\n' "$RH" "$*" "$N"; exit 1; }
 
@@ -57,13 +59,12 @@ USR_BK="$HOME/.config/arasaka"          # backups do usuario
 GS_BK="$USR_BK/gsettings.bak"
 SHARE=/usr/share/arasaka
 FONT_DIR=/usr/local/share/fonts/arasaka
-HAVE_RAJ=0 HAVE_STM=0
+HAVE_UI=0 HAVE_MONO=0
 
 banner() {
   printf '%s' "$R"
   if [ -r "$T/terminal/logo.txt" ]; then sed 's/^/   /' "$T/terminal/logo.txt"; fi
-  printf '%s\n   %sA R A S A K A%s  %s// INSTALADOR DE TEMA PARA ZORIN OS E UBUNTU%s\n' "$N" "$W$B" "$N" "$G" "$N"
-  printf '   %sSECURITY · TECHNOLOGY · ORDER%s\n' "$G" "$N"
+  printf '%s\n   %sLago%s  %stema para Zorin OS e Ubuntu%s\n' "$N" "$W$B" "$N" "$G" "$N"
 }
 
 # ---------------------------------------------------------------- utilitarios
@@ -106,13 +107,13 @@ PY
 # ---------------------------------------------------------------- verificacoes
 preflight() {
   [ "$EUID" -eq 0 ] && die "Rode como seu usuario normal (sem sudo): ./install.sh"
-  [ -f "$T/backgrounds/arasaka-core.png" ] || die "Assets nao encontrados em $T. Rode antes: python3 build/build_assets.py"
+  [ -f "$T/backgrounds/lago-noite.png" ] || die "Assets nao encontrados em $T. Rode antes: python3 build/build_assets.py"
   command -v gsettings >/dev/null || die "gsettings nao encontrado. Este tema e para Zorin OS / GNOME."
   local os
   os=$(. /etc/os-release 2>/dev/null && echo "${PRETTY_NAME:-?}")
   info "Sistema: $os"
   case "$os" in
-    *Zorin*|*Arasaka*) ;;
+    *Zorin*|*Lago*|*Arasaka*) ;;
     *Ubuntu*) info "Ubuntu: suporte experimental (painel = Ubuntu Dock, tema base = Yaru)" ;;
     *) warn "Nao parece ser Zorin OS nem Ubuntu. Pode funcionar em outros sistemas com GNOME, mas nao foi testado." ;;
   esac
@@ -134,7 +135,7 @@ preflight() {
 
 deps() {
   step "Dependencias"
-  local pkgs=(gnome-shell-extensions papirus-icon-theme libglib2.0-bin libglib2.0-dev-bin dconf-cli curl python3 fontconfig)
+  local pkgs=(gnome-shell-extensions papirus-icon-theme libglib2.0-bin libglib2.0-dev-bin dconf-cli python3 fontconfig)
   [ "$DO_PLY" -eq 1 ] && pkgs+=(plymouth plymouth-themes plymouth-label)
   [ "$DO_GRUB" -eq 1 ] && pkgs+=(grub-common)
   [ "$DO_SND" -eq 1 ] && pkgs+=(gnome-session-canberra)
@@ -151,44 +152,34 @@ deps() {
 fonts() {
   step "Fontes"
   sudo mkdir -p "$FONT_DIR"
-  sudo install -m644 "$T/fonts/cedge1.ttf" "$FONT_DIR/"
-  ok "cedge1 (titulos e logos)"
-  if [ "$DO_DL" -eq 1 ]; then
-    local base="https://github.com/google/fonts/raw/main/ofl"
-    local f
-    for f in rajdhani/Rajdhani-Regular.ttf rajdhani/Rajdhani-Medium.ttf rajdhani/Rajdhani-SemiBold.ttf \
-             rajdhani/Rajdhani-Bold.ttf sharetechmono/ShareTechMono-Regular.ttf; do
-      local name=${f##*/}
-      [ -s "$FONT_DIR/$name" ] && continue
-      if curl -fsSL --max-time 30 "$base/$f" -o "/tmp/$name"; then
-        sudo install -m644 "/tmp/$name" "$FONT_DIR/$name"; rm -f "/tmp/$name"
-      else
-        warn "falha ao baixar $name"
-      fi
-    done
-  fi
-  [ -s "$FONT_DIR/Rajdhani-SemiBold.ttf" ] && HAVE_RAJ=1 && ok "Rajdhani (interface)"
-  [ -s "$FONT_DIR/ShareTechMono-Regular.ttf" ] && HAVE_STM=1 && ok "Share Tech Mono (terminal)"
+  # fontes das versoes antigas do tema (esta pasta e so dele)
+  sudo rm -f "$FONT_DIR"/cedge1.ttf "$FONT_DIR"/Rajdhani-*.ttf "$FONT_DIR"/ShareTechMono-*.ttf
+  sudo install -m644 "$T"/fonts/*.ttf "$T"/fonts/OFL-*.txt "$FONT_DIR/"
+  [ -s "$FONT_DIR/AlegreyaSans-Regular.ttf" ] && HAVE_UI=1 && ok "Alegreya e Alegreya Sans (interface e titulos)"
+  [ -s "$FONT_DIR/IBMPlexMono-Regular.ttf" ] && HAVE_MONO=1 && ok "IBM Plex Mono (terminal)"
   sudo fc-cache -f "$FONT_DIR" >/dev/null 2>&1
   fc-cache -f >/dev/null 2>&1
 }
 
 wallpapers() {
-  step "Wallpapers"
+  step "Papeis de parede"
   sudo mkdir -p /usr/share/backgrounds/arasaka /usr/share/gnome-background-properties
   sudo install -m644 "$T"/backgrounds/*.png /usr/share/backgrounds/arasaka/
+  # fundos das versoes antigas; sem mexer no login, ele ainda aponta para o fundo antigo
+  [ "$DO_GDM" -eq 1 ] && sudo rm -f /usr/share/backgrounds/arasaka/arasaka-*.png
   sudo install -m644 "$T/backgrounds/arasaka-backgrounds.xml" /usr/share/gnome-background-properties/arasaka.xml
-  sudo install -m644 "$T/logo/arasaka-gdm.png" /usr/share/pixmaps/arasaka-gdm.png
-  sudo install -m644 "$T/logo/arasaka-512.png" /usr/share/pixmaps/arasaka.png
-  sudo install -m644 "$T/logo/arasaka.svg" /usr/share/pixmaps/arasaka.svg
-  ok "5 wallpapers em /usr/share/backgrounds/arasaka (aparecem em Configuracoes > Fundo)"
+  sudo install -m644 "$T/logo/lago-gdm.png" /usr/share/pixmaps/arasaka-gdm.png
+  sudo install -m644 "$T/logo/lago-512.png" /usr/share/pixmaps/arasaka.png
+  sudo install -m644 "$T/logo/lago.svg" /usr/share/pixmaps/arasaka.svg
+  sudo install -m644 "$T/logo/lago.svg" /usr/share/pixmaps/lago.svg
+  ok "5 fundos (aparecem em Configuracoes > Fundo)"
 }
 
-# Escolhe o tema base para herdar (vermelho escuro de preferencia): o do Zorin, ou o Yaru no Ubuntu.
+# Escolhe o tema base para herdar (escuro, com destaque laranja de preferencia): o do Zorin, ou o Yaru no Ubuntu.
 base_theme() {  # subdir (gtk-3.0 | gtk-4.0 | gnome-shell)
   local sub=$1 t cur
   cur=$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | tr -d "'")
-  for t in ZorinRed-Dark Yaru-red-dark "$cur" ZorinGrey-Dark ZorinBlue-Dark Yaru-dark Adwaita-dark; do
+  for t in ZorinOrange-Dark "$cur" ZorinGreen-Dark ZorinGrey-Dark ZorinBlue-Dark Yaru-dark Adwaita-dark; do
     [ -n "$t" ] && [ "$t" != "Arasaka" ] && [ -d "/usr/share/themes/$t/$sub" ] && { echo "$t"; return; }
   done
 }
@@ -227,12 +218,13 @@ gtk_theme() {
     [ -f "$tmp/Arasaka/gtk-4.0/gtk.css" ] && mv "$tmp/Arasaka/gtk-4.0/gtk.css" "$tmp/Arasaka/gtk-4.0/base.css"
     local b4css=base.css
     [ -f "$tmp/Arasaka/gtk-4.0/base-dark.css" ] && b4css=base-dark.css
-    printf '@import url("%s");\n@import url("arasaka.css");\n' "$b4css" > "$tmp/Arasaka/gtk-4.0/gtk.css"
+    printf '@import url("%s");\n@import url("arasaka.css");\n@import url("widgets.css");\n' "$b4css" > "$tmp/Arasaka/gtk-4.0/gtk.css"
   else
     mkdir -p "$tmp/Arasaka/gtk-4.0"
-    printf '@import url("arasaka.css");\n' > "$tmp/Arasaka/gtk-4.0/gtk.css"
+    printf '@import url("resource:///org/gtk/libgtk/theme/Default/Default-dark.css");\n@import url("arasaka.css");\n@import url("widgets.css");\n' > "$tmp/Arasaka/gtk-4.0/gtk.css"
   fi
   cp "$T/gtk/Arasaka/gtk-4.0/gtk.css" "$tmp/Arasaka/gtk-4.0/arasaka.css"
+  cp "$T/gtk/Arasaka/gtk-4.0/widgets.css" "$tmp/Arasaka/gtk-4.0/"
   cp "$tmp/Arasaka/gtk-4.0/gtk.css" "$tmp/Arasaka/gtk-4.0/gtk-dark.css"
 
   # GNOME Shell
@@ -252,7 +244,7 @@ gtk_theme() {
     info "Shell baseado no tema padrao do GNOME"
   fi
   cat "$T/shell/arasaka-shell.css" >> "$tmp/Arasaka/gnome-shell/gnome-shell.css"
-  # imagens usadas pelo CSS do shell (grade de neon da visão geral)
+  # imagens usadas pelo CSS do shell (ondinhas da visão geral)
   [ -d "$T/shell/assets" ] && cp "$T/shell/assets/"* "$tmp/Arasaka/gnome-shell/"
 
   sudo rm -rf "$dst"
@@ -290,14 +282,14 @@ icons() {
     for sz in 16x16 22x22 24x24 32x32 48x48 64x64; do
       [ -d "$pap/$sz/places" ] || continue
       mkdir -p "$tmp/Arasaka/$sz/places"
-      for f in "$pap/$sz/places"/folder-red*.svg "$pap/$sz/places"/user-red-*.svg; do
+      for f in "$pap/$sz/places"/folder-teal*.svg "$pap/$sz/places"/user-teal-*.svg; do
         [ -e "$f" ] || continue
-        n=$(basename "$f"); n=${n/folder-red/folder}; n=${n/user-red-/user-}
+        n=$(basename "$f"); n=${n/folder-teal/folder}; n=${n/user-teal-/user-}
         ln -sf "$f" "$tmp/Arasaka/$sz/places/$n"; c=$((c + 1))
       done
       dirs+=("$sz/places")
     done
-    ok "pastas vermelhas ($c icones do Papirus)"
+    ok "pastas verde-agua ($c icones do Papirus)"
   else
     warn "Papirus nao encontrado: pastas ficam no estilo atual"
   fi
@@ -306,7 +298,7 @@ icons() {
   [ -n "$cur" ] && [ "$cur" != "Arasaka" ] && [ "$cur" != "Papirus-Dark" ] && inherits+="$cur,"
   inherits+="Adwaita,hicolor"
   {
-    printf '[Icon Theme]\nName=Arasaka\nComment=Arasaka Corporation icons\nInherits=%s\n' "$inherits"
+    printf '[Icon Theme]\nName=Lago\nComment=Lanternas e pastas do tema Lago\nInherits=%s\n' "$inherits"
     printf 'Directories=%s\n\n' "$(IFS=,; echo "${dirs[*]}")"
     printf '[scalable/apps]\nContext=Applications\nSize=128\nMinSize=8\nMaxSize=512\nType=Scalable\n\n'
     printf '[symbolic/apps]\nContext=Applications\nSize=16\nMinSize=8\nMaxSize=512\nType=Scalable\n\n'
@@ -350,7 +342,7 @@ sounds() {
   cat > "$HOME/.config/autostart/arasaka-login-sound.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Arasaka login sound
+Name=Lago: som de entrada
 Exec=$SHARE/arasaka-login-sound
 NoDisplay=true
 X-GNOME-Autostart-enabled=true
@@ -365,18 +357,18 @@ apply_settings() {
   gs_set org.gnome.desktop.interface icon-theme "'Arasaka'"
   gs_set org.gnome.desktop.interface cursor-theme "'Arasaka-Cursors'"
   gs_set org.gnome.desktop.interface color-scheme "'prefer-dark'"
-  if [ "$HAVE_RAJ" -eq 1 ]; then
-    gs_set org.gnome.desktop.interface font-name "'Rajdhani SemiBold 12'"
-    gs_set org.gnome.desktop.wm.preferences titlebar-font "'Rajdhani Bold 12'"
+  if [ "$HAVE_UI" -eq 1 ]; then
+    gs_set org.gnome.desktop.interface font-name "'Alegreya Sans 12'"
+    gs_set org.gnome.desktop.wm.preferences titlebar-font "'Alegreya Sans Bold 12'"
   fi
-  [ "$HAVE_STM" -eq 1 ] && gs_set org.gnome.desktop.interface monospace-font-name "'Share Tech Mono 12'"
+  [ "$HAVE_MONO" -eq 1 ] && gs_set org.gnome.desktop.interface monospace-font-name "'IBM Plex Mono 11'"
   gs_set org.gnome.desktop.wm.preferences theme "'Arasaka'"
-  local bg="file:///usr/share/backgrounds/arasaka/arasaka-core.png"
+  local bg="file:///usr/share/backgrounds/arasaka/lago-noite.png"
   gs_set org.gnome.desktop.background picture-uri "'$bg'"
   gs_set org.gnome.desktop.background picture-uri-dark "'$bg'"
   gs_set org.gnome.desktop.background picture-options "'zoom'"
-  gs_set org.gnome.desktop.background primary-color "'#000000'"
-  gs_set org.gnome.desktop.screensaver picture-uri "'file:///usr/share/backgrounds/arasaka/arasaka-login.png'"
+  gs_set org.gnome.desktop.background primary-color "'#0c2630'"
+  gs_set org.gnome.desktop.screensaver picture-uri "'file:///usr/share/backgrounds/arasaka/lago-login.png'"
   gs_set org.gnome.desktop.screensaver picture-options "'zoom'"
   if [ "$DO_SND" -eq 1 ]; then
     gs_set org.gnome.desktop.sound theme-name "'Arasaka'"
@@ -384,12 +376,12 @@ apply_settings() {
   fi
   # painel do Zorin (Zorin Taskbar, baseado no Dash to Panel)
   gs_set org.gnome.shell.extensions.zorin-taskbar trans-use-custom-bg "true"
-  gs_set org.gnome.shell.extensions.zorin-taskbar trans-bg-color "'#050506'"
+  gs_set org.gnome.shell.extensions.zorin-taskbar trans-bg-color "'#0c2630'"
   gs_set org.gnome.shell.extensions.zorin-taskbar trans-use-custom-opacity "true"
   gs_set org.gnome.shell.extensions.zorin-taskbar trans-panel-opacity "0.94"
   # painel do Ubuntu (Ubuntu Dock, baseado no Dash to Dock); sem a extensao, o gs_set nao faz nada
   gs_set org.gnome.shell.extensions.dash-to-dock custom-background-color "true"
-  gs_set org.gnome.shell.extensions.dash-to-dock background-color "'#050506'"
+  gs_set org.gnome.shell.extensions.dash-to-dock background-color "'#0c2630'"
   gs_set org.gnome.shell.extensions.dash-to-dock transparency-mode "'FIXED'"
   gs_set org.gnome.shell.extensions.dash-to-dock background-opacity "0.94"
   gs_set org.gnome.shell.extensions.dash-to-dock custom-theme-shrink "true"
@@ -408,11 +400,11 @@ apply_settings() {
   gnome-extensions enable "$uuid" >/dev/null 2>&1 || true
   if gsettings list-schemas | grep -qx org.gnome.shell.extensions.user-theme; then
     gs_set org.gnome.shell.extensions.user-theme name "'Arasaka'"
-    ok "tema do GNOME Shell: Arasaka"
+    ok "tema do painel e dos menus"
   else
     local sd=/usr/share/gnome-shell/extensions/$uuid/schemas
     if [ -d "$sd" ]; then
-      gsettings --schemadir "$sd" set org.gnome.shell.extensions.user-theme name "'Arasaka'" && ok "tema do GNOME Shell: Arasaka"
+      gsettings --schemadir "$sd" set org.gnome.shell.extensions.user-theme name "'Arasaka'" && ok "tema do painel e dos menus"
     else
       warn "extensao User Themes nao encontrada; o painel/menus usarao o tema padrao do Zorin"
     fi
@@ -432,7 +424,7 @@ terminal() {
 # <<< arasaka-theme <<<
 EOF
   fi
-  ok "prompt + banner de acesso no bash (comando: arasaka)"
+  ok "prompt + boas-vindas no bash (comando: lago)"
 
   # GNOME Terminal
   if command -v dconf >/dev/null 2>&1; then
@@ -449,21 +441,21 @@ EOF
     dconf write "$P/list" "$list"
     local K="$P/:$U"
     local font="'Monospace 12'"
-    [ "$HAVE_STM" -eq 1 ] && font="'Share Tech Mono 13'"
-    dconf write "$K/visible-name" "'Arasaka'"
+    [ "$HAVE_MONO" -eq 1 ] && font="'IBM Plex Mono 12'"
+    dconf write "$K/visible-name" "'Lago'"
     dconf write "$K/use-theme-colors" "false"
-    dconf write "$K/foreground-color" "'#ECECF0'"
-    dconf write "$K/background-color" "'#050506'"
+    dconf write "$K/foreground-color" "'#FBF1DF'"
+    dconf write "$K/background-color" "'#0C2630'"
     dconf write "$K/bold-color-same-as-fg" "false"
     dconf write "$K/bold-color" "'#FFFFFF'"
     dconf write "$K/cursor-colors-set" "true"
-    dconf write "$K/cursor-background-color" "'#E3121F'"
-    dconf write "$K/cursor-foreground-color" "'#050506'"
+    dconf write "$K/cursor-background-color" "'#FFB454'"
+    dconf write "$K/cursor-foreground-color" "'#0C2630'"
     dconf write "$K/highlight-colors-set" "true"
-    dconf write "$K/highlight-background-color" "'#E3121F'"
-    dconf write "$K/highlight-foreground-color" "'#FFFFFF'"
-    dconf write "$K/palette" "['#0D0D10', '#E3121F', '#9FB4A8', '#FFB347', '#6B8CAE', '#C23B6E', '#8FC1C4', '#C9C9CF', '#3A3A42', '#FF3B47', '#C5DCCD', '#FFD08A', '#9DB8D6', '#FF6B9C', '#B8E3E5', '#F5F5F7']"
-    dconf write "$K/bold-is-bright" "true"
+    dconf write "$K/highlight-background-color" "'#FFB454'"
+    dconf write "$K/highlight-foreground-color" "'#2B180C'"
+    dconf write "$K/palette" "['#163A46', '#FF8F7A', '#7EDCA8', '#FFB454', '#7FB8E6', '#D9A0E8', '#7FD6D6', '#C0D3CE', '#5F8088', '#FFB0A0', '#A6EBC4', '#FFDC9F', '#A9D3F5', '#EBC3F5', '#ABEBEB', '#FBF1DF']"
+    dconf write "$K/bold-is-bright" "false"
     dconf write "$K/use-system-font" "false"
     dconf write "$K/font" "$font"
     dconf write "$K/cursor-shape" "'block'"
@@ -475,13 +467,14 @@ EOF
     dconf write "$K/default-size-rows" "30"
     dconf write "$P/default" "'$U'"
     gs_set org.gnome.Terminal.Legacy.Settings theme-variant "'dark'"
-    ok "perfil 'Arasaka' no GNOME Terminal (definido como padrao)"
+    ok "perfil 'Lago' no GNOME Terminal (definido como padrao)"
   fi
   # Ptyxis (terminal novo do GNOME, se existir)
   if command -v ptyxis >/dev/null 2>&1 || flatpak info app.devsuite.Ptyxis >/dev/null 2>&1; then
     mkdir -p "$HOME/.local/share/org.gnome.Ptyxis/palettes"
-    cp "$T/terminal/Arasaka.palette" "$HOME/.local/share/org.gnome.Ptyxis/palettes/"
-    ok "paleta 'Arasaka' disponivel no Ptyxis (Preferencias > Perfil > Paleta)"
+    rm -f "$HOME/.local/share/org.gnome.Ptyxis/palettes/Arasaka.palette"  # nome antigo
+    cp "$T/terminal/Lago.palette" "$HOME/.local/share/org.gnome.Ptyxis/palettes/"
+    ok "paleta 'Lago' disponivel no Ptyxis (Preferencias > Perfil > Paleta)"
   fi
 }
 
@@ -554,7 +547,7 @@ gdm() {
       echo "cursor-theme='Arasaka-Cursors'"
       echo "icon-theme='Arasaka'"
       echo "color-scheme='prefer-dark'"
-      [ "$HAVE_RAJ" -eq 1 ] && echo "font-name='Rajdhani SemiBold 12'"
+      [ "$HAVE_UI" -eq 1 ] && echo "font-name='Alegreya Sans 12'"
       if [ "$DO_SND" -eq 1 ]; then
         echo
         echo "[org/gnome/desktop/sound]"
@@ -565,19 +558,19 @@ gdm() {
   fi
 }
 
-# Nome do sistema: "Arasaka OS" em Configurações > Sobre e no menu do GRUB. Só NAME, PRETTY_NAME e LOGO mudam;
+# Nome do sistema: "Lago OS" em Configurações > Sobre e no menu do GRUB. Só NAME, PRETTY_NAME e LOGO mudam;
 # ID=zorin, versões e /etc/lsb-release ficam iguais (atualizações e drivers dependem deles).
 branding() {
   [ "$DO_NAME" -eq 1 ] || return 0
-  step "Nome do sistema (Arasaka OS)"
+  step "Nome do sistema (Lago OS)"
   local src=/usr/lib/os-release tmp ver
   [ -f "$src" ] || src=/etc/os-release
   ver=$(. "$src" && echo "${VERSION:-$VERSION_ID}")
   tmp=$(mktemp)
-  sed -E -e 's/^NAME=.*/NAME="Arasaka OS"/' -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Arasaka OS ${ver}\"/" -e 's/^LOGO=.*/LOGO=arasaka/' "$src" > "$tmp"
-  grep -q '^LOGO=' "$tmp" || echo 'LOGO=arasaka' >> "$tmp"
+  sed -E -e 's/^NAME=.*/NAME="Lago OS"/' -e "s/^PRETTY_NAME=.*/PRETTY_NAME=\"Lago OS ${ver}\"/" -e 's/^LOGO=.*/LOGO=lago/' "$src" > "$tmp"
+  grep -q '^LOGO=' "$tmp" || echo 'LOGO=lago' >> "$tmp"
   echo '# ARASAKA: gerado pelo tema (o original e /usr/lib/os-release; ./uninstall.sh restaura)' >> "$tmp"
-  sudo rm -f /etc/os-release && sudo install -m644 "$tmp" /etc/os-release && ok "Configuracoes > Sobre: Arasaka OS ${ver}"
+  sudo rm -f /etc/os-release && sudo install -m644 "$tmp" /etc/os-release && ok "Configuracoes > Sobre: Lago OS ${ver}"
   rm -f "$tmp"
 }
 
@@ -589,18 +582,19 @@ grub() {
   [ -d /boot/grub ] || { [ -d /boot/grub2 ] && gdir=/boot/grub2; }
   local dst="$gdir/themes/arasaka"
   sudo mkdir -p "$dst"
+  sudo rm -f "$dst"/*.png  # sobras de versoes antigas
   sudo cp "$T"/grub/arasaka/*.png "$dst/"
 
   local dv=/usr/share/fonts/truetype/dejavu
-  local f_item="$dv/DejaVuSans.ttf" f_bold="$dv/DejaVuSans-Bold.ttf" f_small="$dv/DejaVuSansMono.ttf" f_mono="$dv/DejaVuSansMono.ttf"
-  [ -s "$FONT_DIR/Rajdhani-SemiBold.ttf" ] && f_item="$FONT_DIR/Rajdhani-SemiBold.ttf"
-  [ -s "$FONT_DIR/Rajdhani-Bold.ttf" ] && f_bold="$FONT_DIR/Rajdhani-Bold.ttf"
-  [ -s "$FONT_DIR/ShareTechMono-Regular.ttf" ] && f_small="$FONT_DIR/ShareTechMono-Regular.ttf"
+  local f_item="$dv/DejaVuSans.ttf" f_bold="$dv/DejaVuSans-Bold.ttf" f_small="$dv/DejaVuSans.ttf" f_mono="$dv/DejaVuSansMono.ttf"
+  [ -s "$FONT_DIR/AlegreyaSans-Medium.ttf" ] && f_item="$FONT_DIR/AlegreyaSans-Medium.ttf"
+  [ -s "$FONT_DIR/AlegreyaSans-Bold.ttf" ] && f_bold="$FONT_DIR/AlegreyaSans-Bold.ttf"
+  [ -s "$FONT_DIR/AlegreyaSans-Regular.ttf" ] && f_small="$FONT_DIR/AlegreyaSans-Regular.ttf"
   local tmp; tmp=$(mktemp -d)
-  grub-mkfont -s 26 -o "$tmp/item.pf2"  "$f_item"  &&
-  grub-mkfont -s 26 -o "$tmp/bold.pf2"  "$f_bold"  &&
-  grub-mkfont -s 16 -o "$tmp/small.pf2" "$f_small" &&
-  grub-mkfont -s 16 -o "$tmp/mono.pf2"  "$f_mono"  || { warn "grub-mkfont falhou"; rm -rf "$tmp"; return 0; }
+  grub-mkfont -s 28 -o "$tmp/item.pf2"  "$f_item"  &&
+  grub-mkfont -s 28 -o "$tmp/bold.pf2"  "$f_bold"  &&
+  grub-mkfont -s 22 -o "$tmp/small.pf2" "$f_small" &&
+  grub-mkfont -s 18 -o "$tmp/mono.pf2"  "$f_mono"  || { warn "grub-mkfont falhou"; rm -rf "$tmp"; return 0; }
   sed -e "s|@FONT_ITEM@|$(pf2_name "$tmp/item.pf2")|" \
       -e "s|@FONT_ITEM_BOLD@|$(pf2_name "$tmp/bold.pf2")|" \
       -e "s|@FONT_SMALL@|$(pf2_name "$tmp/small.pf2")|" \
@@ -608,14 +602,14 @@ grub() {
       "$T/grub/arasaka/theme.txt.in" > "$tmp/theme.txt"
   sudo install -m644 "$tmp"/*.pf2 "$tmp/theme.txt" "$dst/"
   rm -rf "$tmp"
-  # painel de validação na caixa do terminal enquanto o kernel carrega (redefine load_video; ver o script)
+  # lanterna na caixa do terminal enquanto o kernel carrega (redefine load_video; ver o script)
   if [ "$DO_GLOG" -eq 1 ]; then sudo install -m755 "$T/grub/arasaka/09_arasaka" /etc/grub.d/09_arasaka
   else sudo rm -f /etc/grub.d/09_arasaka; fi
 
   local cfg=/etc/default/grub
   backup_sys "$cfg" grub.default
   set_kv "$cfg" GRUB_THEME "\"$dst/theme.txt\""
-  [ "$DO_NAME" -eq 1 ] && set_kv "$cfg" GRUB_DISTRIBUTOR '"Arasaka OS"'
+  [ "$DO_NAME" -eq 1 ] && set_kv "$cfg" GRUB_DISTRIBUTOR '"Lago OS"'
   if [ "$GRUB_SHOW" -eq 1 ]; then
     set_kv "$cfg" GRUB_TIMEOUT_STYLE menu
     local to; to=$(sudo sed -n -E 's/^GRUB_TIMEOUT=//p' "$cfg" | tr -d '"')
@@ -652,30 +646,31 @@ plymouth_theme() {
     warn "nao achei como definir o tema padrao do Plymouth"; return 0
   fi
   info "recriando o initramfs (pode levar 1-2 minutos)..."
-  sudo update-initramfs -u >/dev/null 2>&1 && ok "tela de carregamento Arasaka ativa" || warn "update-initramfs falhou"
+  sudo update-initramfs -u >/dev/null 2>&1 && ok "tela de carregamento ativa" || warn "update-initramfs falhou"
 }
 
-# Extensão Arasaka FX (efeitos visuais) e o comando arasaka-fx; tudo na pasta do usuário, sem senha
+# Efeitos do Lago (extensão do GNOME) e o comando lago-fx (o nome antigo, arasaka-fx, continua valendo); tudo na pasta do usuário, sem senha
 fx() {
   [ "$DO_FX" -eq 1 ] || return 0
-  step "Efeitos visuais (extensao Arasaka FX)"
+  step "Efeitos visuais (Efeitos do Lago)"
   local uuid=arasaka-fx@arasaka.local cur dst="$HOME/.local/share/gnome-shell/extensions/arasaka-fx@arasaka.local"
   rm -rf "$dst"; mkdir -p "$(dirname "$dst")"
   cp -r "$T/extension/$uuid" "$dst"
   mkdir -p "$HOME/.local/bin" "$HOME/.config/arasaka"
-  install -m755 "$T/bin/arasaka-fx" "$HOME/.local/bin/arasaka-fx"
-  [ -f "$HOME/.config/arasaka/fx.json" ] || printf '{"windows": true, "overview": true, "background": true, "crt": true}\n' > "$HOME/.config/arasaka/fx.json"
+  install -m755 "$T/bin/lago-fx" "$HOME/.local/bin/lago-fx"
+  ln -sf lago-fx "$HOME/.local/bin/arasaka-fx"
+  [ -f "$HOME/.config/arasaka/fx.json" ] || printf '{"windows": true, "overview": true, "background": true}\n' > "$HOME/.config/arasaka/fx.json"
   cur=$(gsettings get org.gnome.shell enabled-extensions 2>/dev/null)
   if [[ "$cur" != *"$uuid"* ]]; then
     if [[ "$cur" == "@as []" || "$cur" == "[]" || -z "$cur" ]]; then gsettings set org.gnome.shell enabled-extensions "['$uuid']"
     else gsettings set org.gnome.shell enabled-extensions "${cur%]}, '$uuid']"; fi
   fi
   gnome-extensions enable "$uuid" >/dev/null 2>&1 || true
-  ok "Arasaka FX instalada (aparece no proximo login); comando: arasaka-fx"
+  ok "efeitos instalados (aparecem no proximo login); comando: lago-fx"
 }
 
 finish() {
-  printf '\n%s%s ■ INSTALACAO CONCLUIDA%s\n' "$R" "$B" "$N"
+  printf '\n%s%s ● Pronto, o lago esta aceso%s\n' "$R" "$B" "$N"
   printf '   %sEncerre a sessao e entre de novo (ou reinicie) para ver tudo:%s\n' "$W" "$N"
   printf '   %s· boot (GRUB + Plymouth) e tela de login aparecem no proximo reinicio%s\n' "$G" "$N"
   printf '   %s· o painel/menus do Shell precisam de novo login%s\n' "$G" "$N"
@@ -698,6 +693,6 @@ branding
 grub
 plymouth_theme
 fx
-# versao instalada (a Arasaka Central le daqui para saber se ha atualizacao)
+# versao instalada (a Central le daqui para saber se ha atualizacao)
 [ -f "$DIR/VERSION" ] && sudo install -m644 "$DIR/VERSION" "$SHARE/VERSION"
 finish

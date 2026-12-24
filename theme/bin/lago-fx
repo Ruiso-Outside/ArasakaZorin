@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# LAGO // liga e desliga os efeitos visuais do tema (a extensão aplica na hora, sem sair da sessão)
+#   lago-fx                   mostra o que está ligado
+#   lago-fx on | off          liga ou desliga todos
+#   lago-fx <efeito> on|off   janelas | visao | fundo
+set -euo pipefail
+CFG="${XDG_CONFIG_HOME:-$HOME/.config}/arasaka/fx.json"
+mkdir -p "$(dirname "$CFG")"
+python3 -I - "$CFG" "$@" <<'EOF'
+import json, sys
+cfg, args = sys.argv[1], sys.argv[2:]
+NAMES = {"janelas": "windows", "visao": "overview", "fundo": "background"}
+DESC = {"windows": "janelas abrem e fecham como um reflexo na água", "overview": "a visão geral (tecla Super) ondula ao abrir",
+        "background": "vagalumes e ondinhas no fundo, de vez em quando"}
+try:
+    data = json.load(open(cfg))
+except (OSError, ValueError):
+    data = {}
+data = {k: bool(data.get(k, True)) for k in NAMES.values()}
+on = lambda v: {"on": True, "ligar": True, "off": False, "desligar": False}.get(v)
+if len(args) == 1 and on(args[0]) is not None:
+    data = {k: on(args[0]) for k in data}
+elif len(args) == 2 and args[0] in NAMES and on(args[1]) is not None:
+    data[NAMES[args[0]]] = on(args[1])
+elif args:
+    sys.exit("uso: lago-fx [on|off] | lago-fx <janelas|visao|fundo> <on|off>")
+if args:
+    json.dump(data, open(cfg, "w"), indent=2)
+A, G, N = "\033[38;2;255;180;84m", "\033[38;2;150;177;177m", "\033[0m"
+for pt, k in NAMES.items():
+    print(f"  {A if data[k] else G}{'●' if data[k] else '○'}{N} {pt:<8} {'ligado   ' if data[k] else 'desligado'}  {G}{DESC[k]}{N}")
+EOF

@@ -1,0 +1,57 @@
+/* ============================================================
+   LAGO // GTK 4 sem libadwaita
+   Só entra no tema em /usr/share/themes: os temas base têm as cores fixas,
+   e o libadwaita (que lê o gtk.css) já se pinta sozinho.
+   ============================================================ */
+
+window, .background, notebook > stack:not(:only-child) { background-color: #102f3a; color: #fbf1df; }
+.view, textview > text, listview, list, columnview, iconview, gridview { background-color: #143641; color: #fbf1df; }
+headerbar, .titlebar { background-image: none; background-color: #0c2630; color: #fbf1df; border-color: #1d4753; box-shadow: none; }
+
+button, dropdown > button {
+  background-image: none; background-color: #1d4753; color: #fbf1df;
+  border-color: transparent; box-shadow: none; text-shadow: none;
+}
+button:hover { background-image: none; background-color: #295864; }
+button:active, button:checked, button.suggested-action {
+  background-image: none; background-color: #ffb454; color: #2b180c;
+}
+button.suggested-action:hover { background-color: #ffc56e; }
+button.destructive-action { background-image: none; background-color: #8a3a34; color: #ffe9e3; }
+button:disabled { background-image: none; background-color: #143641; color: #6d8a8c; }
+button.flat:not(:hover):not(:checked):not(:active), headerbar button:not(:hover):not(:checked):not(:active):not(.suggested-action):not(.destructive-action) { background-color: transparent; }
+/* os :not() só dão peso para passar na frente do tema base */
+headerbar button:checked:not(.x):not(.y):not(.z), stackswitcher > button:checked:not(.x):not(.y) { background-color: #ffb454; color: #2b180c; background-image: none; }
+button.link, button.link > label, link, label link { color: #ffc56e; }
+button.link { background-color: transparent; }
+
+entry, spinbutton:not(.vertical) { background-image: none; background-color: #0c2630; color: #fbf1df; border-color: #295864; box-shadow: none; }
+entry:focus-within, spinbutton:focus-within { border-color: #ffb454; outline-color: #ffb454; }
+entry:disabled, spinbutton:disabled:not(.vertical) { background-color: #102f3a; color: #6d8a8c; }
+spinbutton > text, spinbutton > button { background-color: transparent; }
+
+check, radio { background-image: none; background-color: #0c2630; border-color: #6d8a8c; }
+check:checked, check:indeterminate, radio:checked, radio:indeterminate {
+  background-image: none; background-color: #ffb454; border-color: #ffb454; color: #2b180c;
+}
+switch { background-image: none; background-color: #0c2630; border-color: #6d8a8c; }
+switch:checked { background-color: #ffb454; border-color: #ffb454; }
+switch > slider, scale > trough > slider { background-image: none; background-color: #fbf1df; border-color: transparent; }
+
+scale > trough, progressbar > trough, levelbar > trough { background-image: none; background-color: #1d4753; border-color: transparent; }
+scale > trough > highlight, progressbar > trough > progress, levelbar > trough > block.filled {
+  background-image: none; background-color: #ffb454; border-color: #ffb454;
+}
+
+notebook > header { background-color: #0c2630; border-color: #1d4753; }
+notebook > header.top > tabs > tab:checked { box-shadow: inset 0 -3px #ffb454; }
+notebook > header.bottom > tabs > tab:checked { box-shadow: inset 0 3px #ffb454; }
+notebook > header.left > tabs > tab:checked { box-shadow: inset -3px 0 #ffb454; }
+notebook > header.right > tabs > tab:checked { box-shadow: inset 3px 0 #ffb454; }
+
+popover > contents, popover > arrow { background-color: #163a46; color: #fbf1df; border-color: #295864; }
+popover modelbutton:hover { background-color: rgba(255, 180, 84, 0.2); }
+row:selected, .view:selected, listview > row:selected { background-color: rgba(255, 180, 84, 0.28); color: #ffffff; }
+scrollbar, scrollbar > range > trough { background-color: transparent; border-color: transparent; }
+scrollbar > range > trough > slider { background-color: #295864; }
+frame, .frame, separator { border-color: #295864; }

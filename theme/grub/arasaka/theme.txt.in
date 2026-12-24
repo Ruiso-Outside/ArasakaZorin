@@ -1,17 +1,17 @@
-# ARASAKA // GRUB boot theme
-# Os nomes de fonte @...@ sao preenchidos pelo install.sh depois do grub-mkfont.
+# LAGO // tema do menu do GRUB
+# Os nomes de fonte @...@ são preenchidos pelo install.sh depois do grub-mkfont.
 
 title-text: ""
 desktop-image: "background.png"
-desktop-color: "#000000"
+desktop-color: "#0c2630"
 terminal-font: "@FONT_MONO@"
 terminal-box: "terminal_box_*.png"
-# caixa do terminal por cima do painel do menu: escolhida a entrada, o painel "vira" o console com o
-# painel de validação (09_arasaka, ~62 colunas x 27 linhas na fonte mono)
-terminal-left: "47%"
-terminal-top: "28%"
-terminal-width: "46%"
-terminal-height: "49%"
+# caixa do terminal por cima do painel do menu: escolhida a entrada, o painel mostra a lanterna
+# em texto (09_arasaka) enquanto o sistema carrega
+terminal-left: "46%"
+terminal-top: "27%"
+terminal-width: "48%"
+terminal-height: "51%"
 terminal-border: "2"
 
 + boot_menu {
@@ -20,31 +20,32 @@ terminal-border: "2"
   width = 44%
   height = 44%
   item_font = "@FONT_ITEM@"
-  item_color = "#8c8c96"
+  item_color = "#c0d3ce"
   selected_item_font = "@FONT_ITEM_BOLD@"
-  selected_item_color = "#ffffff"
+  selected_item_color = "#2b180c"
   item_height = 46
   item_padding = 18
-  item_spacing = 8
+  item_spacing = 20
   icon_width = 0
   icon_height = 0
   item_icon_space = 0
   selected_item_pixmap_style = "select_*.png"
   scrollbar = true
-  scrollbar_width = 4
+  scrollbar_width = 6
   scrollbar_thumb = "thumb_*.png"
+  scrollbar_frame = "scroll_*.png"
 }
 
 + progress_bar {
   id = "__timeout__"
   left = 48%
-  top = 79%
+  top = 80%
   width = 44%
-  height = 4
+  height = 5
   show_text = false
-  fg_color = "#e3121f"
-  bg_color = "#24242a"
-  border_color = "#24242a"
+  fg_color = "#ffb454"
+  bg_color = "#1d4753"
+  border_color = "#1d4753"
 }
 
 + label {
@@ -53,9 +54,9 @@ terminal-border: "2"
   top = 83%  # a barra acima sai mais alta que o pedido; o texto fica abaixo dela
   width = 44%
   align = "left"
-  color = "#8c8c96"
+  color = "#c0d3ce"
   font = "@FONT_SMALL@"
-  text = "AUTO BOOT IN %d SECONDS"
+  text = "Abrindo sozinho em %d segundos"
 }
 
 + label {
@@ -63,7 +64,7 @@ terminal-border: "2"
   top = 88%
   width = 44%
   align = "left"
-  color = "#55555e"
+  color = "#96b1b1"
   font = "@FONT_SMALL@"
-  text = "[ENTER] BOOT    [E] EDIT    [C] CONSOLE    [ESC] BACK"
+  text = "Setas: escolher     Enter: abrir     E: editar     C: linha de comando"
 }

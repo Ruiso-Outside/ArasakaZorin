@@ -16,8 +16,8 @@ jobs:
           python3 -m py_compile build/build_assets.py
       - name: Arquivos do tema presentes
         run: |
-          for f in VERSION theme/backgrounds/arasaka-core.png theme/gtk/Arasaka/index.theme theme/shell/arasaka-shell.css \
-                   theme/plymouth/arasaka/arasaka.script theme/grub/arasaka/theme.txt.in theme/fonts/cedge1.ttf \
+          for f in VERSION theme/backgrounds/lago-noite.png theme/gtk/Arasaka/index.theme theme/shell/arasaka-shell.css \
+                   theme/plymouth/arasaka/arasaka.script theme/grub/arasaka/theme.txt.in theme/fonts/AlegreyaSans-Regular.ttf theme/fonts/IBMPlexMono-Regular.ttf \
                    theme/extension/arasaka-fx@arasaka.local/extension.js theme/extension/arasaka-fx@arasaka.local/metadata.json; do
             test -s "$f" || { echo "::error::faltando: $f"; exit 1; }
           done

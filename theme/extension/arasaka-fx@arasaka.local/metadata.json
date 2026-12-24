@@ -1,7 +1,7 @@
 {
   "uuid": "arasaka-fx@arasaka.local",
-  "name": "Arasaka FX",
-  "description": "Efeitos visuais do tema Arasaka: glitch ao abrir e fechar janelas e na visão geral, feixe de varredura no fundo e filtro CRT (some em tela cheia). Ligue e desligue cada um com o comando arasaka-fx.",
+  "name": "Efeitos do Lago",
+  "description": "Efeitos visuais do tema Lago: as janelas abrem e fecham como um reflexo na água, a visão geral ondula e vagalumes passam pelo fundo de vez em quando. Ligue e desligue cada um com o comando lago-fx.",
   "shell-version": ["45", "46", "47", "48"],
-  "version": 1
+  "version": 2
 }

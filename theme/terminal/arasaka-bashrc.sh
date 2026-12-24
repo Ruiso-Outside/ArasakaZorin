@@ -1,91 +1,93 @@
 # ============================================================
-#  ARASAKA // bash: prompt + banner de acesso
+#  LAGO // bash: prompt e boas-vindas
 #  Carregado pelo ~/.bashrc (linha adicionada pelo install.sh).
-#  Para desligar o banner: export ARASAKA_BANNER=0 antes desta linha.
+#  Para desligar as boas-vindas: export ARASAKA_BANNER=0 antes desta linha.
 # ============================================================
 
 case $- in *i*) ;; *) return ;; esac
 
-__ara_r=$'\e[38;2;227;18;31m'
-__ara_rh=$'\e[38;2;255;59;71m'
-__ara_w=$'\e[38;2;236;236;240m'
-__ara_g=$'\e[38;2;110;110;120m'
-__ara_b=$'\e[1m'
-__ara_n=$'\e[0m'
+__lago_a=$'\e[38;2;255;180;84m'    # luz
+__lago_v=$'\e[38;2;255;143;122m'   # erro
+__lago_p=$'\e[38;2;251;241;223m'   # papel
+__lago_g=$'\e[38;2;150;177;177m'   # bruma
+__lago_w=$'\e[38;2;160;104;66m'    # madeira
+__lago_b=$'\e[1m'
+__lago_n=$'\e[0m'
 
-arasaka_banner() {
+lago_banner() {
   local logo_file="/usr/share/arasaka/terminal/logo.txt"
   [ -r "$logo_file" ] || return 0
   local -a logo info
   mapfile -t logo < "$logo_file"
 
-  local os kernel up mem shell_name host
+  local os kernel up mem host hora ola
   os=$(. /etc/os-release 2>/dev/null && printf '%s' "$PRETTY_NAME")
   kernel=$(uname -r)
-  up=$(uptime -p 2>/dev/null | sed 's/^up //')
-  mem=$(free -h 2>/dev/null | awk '/^(Mem|Mem.):/ {print $3 " / " $2; exit}')
-  shell_name=${SHELL##*/}
+  up=$(uptime -p 2>/dev/null | sed -E 's/^up //; s/weeks?/sem/; s/days?/d/; s/hours?/h/; s/minutes?/min/')
+  mem=$(free -h 2>/dev/null | awk '/^(Mem|Mem.):/ {print $3 " de " $2; exit}')
   host=$(hostname 2>/dev/null || cat /etc/hostname)
+  hora=$(date +%-H)
+  if [ "$hora" -lt 5 ]; then ola="Boa madrugada"
+  elif [ "$hora" -lt 12 ]; then ola="Bom dia"
+  elif [ "$hora" -lt 18 ]; then ola="Boa tarde"
+  else ola="Boa noite"; fi
 
   info=(
     ""
     ""
-    "${__ara_r}${__ara_b}A R A S A K A${__ara_n}  ${__ara_g}// 荒坂 CORPORATION${__ara_n}"
-    "${__ara_g}──────────────────────────────────────${__ara_n}"
-    "${__ara_r}OPERATOR  ${__ara_w}${USER}"
-    "${__ara_r}NODE      ${__ara_w}${host}"
-    "${__ara_r}SYSTEM    ${__ara_w}${os}"
-    "${__ara_r}KERNEL    ${__ara_w}${kernel}"
-    "${__ara_r}UPTIME    ${__ara_w}${up}"
-    "${__ara_r}MEMORY    ${__ara_w}${mem}"
-    "${__ara_r}SHELL     ${__ara_w}${shell_name}"
-    "${__ara_g}──────────────────────────────────────${__ara_n}"
-    "${__ara_g}CLEARANCE ${__ara_r}■ ${__ara_w}LEVEL 05 ${__ara_g}· ${__ara_r}■ ${__ara_w}ACCESS GRANTED"
-    "${__ara_g}NETWATCH  ${__ara_w}LINK ESTABLISHED"
+    ""
+    "${__lago_a}${__lago_b}${ola}, ${USER}${__lago_n}"
+    ""
+    "${__lago_g}Computador   ${__lago_p}${host}"
+    "${__lago_g}Sistema      ${__lago_p}${os}"
+    "${__lago_g}Kernel       ${__lago_p}${kernel}"
+    "${__lago_g}Ligado há    ${__lago_p}${up}"
+    "${__lago_g}Memória      ${__lago_p}${mem}"
   )
 
   local cols=${COLUMNS:-$(tput cols 2>/dev/null || echo 80)}
-  local i n=${#logo[@]}
-  [ ${#info[@]} -gt "$n" ] && n=${#info[@]}
+  local i n=${#logo[@]} cor
   printf '\n'
-  for ((i = 0; i < n; i++)); do
-    if [ "$cols" -ge 92 ]; then
-      printf '  %s%s%s   %s%s\n' "$__ara_r" "${logo[i]:-$(printf '%*s' "${#logo[0]}" '')}" "$__ara_n" "${info[i]}" "$__ara_n"
-    elif [ "$i" -lt "${#logo[@]}" ]; then
-      printf '  %s%s%s\n' "$__ara_r" "${logo[i]}" "$__ara_n"
-    fi
-  done
-  if [ "$cols" -lt 92 ]; then
-    for ((i = 2; i < ${#info[@]}; i++)); do printf '  %s%s\n' "${info[i]}" "$__ara_n"; done
+  if [ "$cols" -ge 76 ]; then
+    for ((i = 0; i < n; i++)); do
+      cor=$__lago_a; [ "$i" -ge $((n - 2)) ] && cor=$__lago_w   # o barquinho é de madeira
+      printf '  %s%s%s    %s%s\n' "$cor" "${logo[i]}" "$__lago_n" "${info[i]:-}" "$__lago_n"
+    done
+  else
+    for ((i = 3; i < ${#info[@]}; i++)); do printf '  %s%s\n' "${info[i]}" "$__lago_n"; done
   fi
   printf '\n'
 }
 
-# versoes "invisiveis" (\001..\002) para usar dentro de $(...) no prompt
-__ara_pr=$'\001'"${__ara_r}"$'\002'
-__ara_prh=$'\001'"${__ara_rh}"$'\002'
+# versões "invisíveis" (\001..\002) para usar dentro de $(...) no prompt
+__lago_pg=$'\001'"${__lago_g}"$'\002'
+__lago_pa=$'\001'"${__lago_a}"$'\002'
+__lago_pv=$'\001'"${__lago_v}"$'\002'
 
-__ara_git() {
+__lago_git() {
   local b
   b=$(git symbolic-ref --short HEAD 2>/dev/null || git rev-parse --short HEAD 2>/dev/null) || return 0
-  printf '%s─[%s%s%s]' "$__ara_pr" "$__ara_prh" "$b" "$__ara_pr"
+  printf ' %sem %s%s' "$__lago_pg" "$__lago_pa" "$b"
 }
 
-__ara_status() {
+# o último comando falhou: mostra o código e a chama do prompt muda de cor
+__lago_status() {
   local s=$?
-  if [ "$s" -ne 0 ]; then __ARA_ST="${__ara_pr}─[${__ara_prh}✖ ${s}${__ara_pr}]"; else __ARA_ST=""; fi
+  if [ "$s" -ne 0 ]; then __LAGO_ST=" ${__lago_pv}(saiu com ${s})"; __LAGO_C=$__lago_pv
+  else __LAGO_ST=""; __LAGO_C=$__lago_pa; fi
 }
 
 case ";${PROMPT_COMMAND:-};" in
-  *";__ara_status;"*) ;;
-  *) PROMPT_COMMAND="__ara_status${PROMPT_COMMAND:+;$PROMPT_COMMAND}" ;;
+  *";__lago_status;"*) ;;
+  *) PROMPT_COMMAND="__lago_status${PROMPT_COMMAND:+;$PROMPT_COMMAND}" ;;
 esac
 
-PS1='\[${__ara_r}\]┌─[\[${__ara_b}${__ara_w}\]\u\[${__ara_n}${__ara_r}\]@\[${__ara_w}\]\h\[${__ara_r}\]]─[\[${__ara_w}\]\w\[${__ara_r}\]]$(__ara_git)${__ARA_ST}\n\[${__ara_r}\]└──▶\[${__ara_n}\] '
+PS1='\[${__lago_g}\]╭ \[${__lago_p}\]\u\[${__lago_g}\]@\h \[${__lago_b}${__lago_p}\]\w\[${__lago_n}\]$(__lago_git)${__LAGO_ST}\n\[${__lago_g}\]╰ ${__LAGO_C}●\[${__lago_n}\] '
 
-alias arasaka='arasaka_banner'
+alias lago='lago_banner'
+alias arasaka='lago_banner'   # nome antigo
 
 if [ "${ARASAKA_BANNER:-1}" = "1" ] && [ -z "${ARASAKA_BANNER_SHOWN:-}" ]; then
   export ARASAKA_BANNER_SHOWN=1
-  arasaka_banner
+  lago_banner
 fi

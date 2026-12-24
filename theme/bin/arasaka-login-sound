@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# ARASAKA // toca o som de entrada ao iniciar a sessao.
+# LAGO // toca o som de entrada ao iniciar a sessão.
 sleep 1.5
 snd=/usr/share/sounds/Arasaka/stereo/desktop-login.wav
 if command -v canberra-gtk-play >/dev/null 2>&1; then
-  canberra-gtk-play -i desktop-login -d "Arasaka login" && exit 0
+  canberra-gtk-play -i desktop-login -d "Lago: entrada" && exit 0
 fi
 for p in pw-play paplay aplay; do
   if command -v "$p" >/dev/null 2>&1; then

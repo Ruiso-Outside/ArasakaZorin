@@ -1,6 +1,6 @@
 [Plymouth Theme]
-Name=Arasaka
-Description=Arasaka Corporation secure boot sequence
+Name=Lago
+Description=Uma lanterna que acende no lago enquanto o sistema carrega
 ModuleName=script
 
 [script]
